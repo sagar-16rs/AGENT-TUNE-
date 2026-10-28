@@ -1,0 +1,1160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentTune — Autonomous AI Workflow Optimizer</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #080b11;
+  --bg2: #0d131d;
+  --panel: #111826;
+  --panel2: #162032;
+  --line: #243248;
+  --text: #eef3fb;
+  --muted: #95a7c0;
+  --accent: #7ef0b8;
+  --accent-dim: rgba(126, 240, 184, 0.14);
+  --blue: #7eb6ff;
+  --blue-dim: rgba(126, 182, 255, 0.14);
+  --amber: #f7c86c;
+  --amber-dim: rgba(247, 200, 108, 0.14);
+  --red: #ff8f8f;
+  --red-dim: rgba(255, 143, 143, 0.14);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: radial-gradient(ellipse at 15% 0%, #15273c 0, transparent 48%),
+              radial-gradient(ellipse at 85% 10%, #122429 0, transparent 45%),
+              var(--bg);
+  color: var(--text);
+  font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+}
+main { max-width: 1280px; margin: auto; padding: 28px 20px 64px; }
+.top {
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; margin-bottom: 22px; flex-wrap: wrap;
+}
+.brand { display: flex; gap: 14px; align-items: center; }
+.logo {
+  width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--accent), #4cc9f0);
+  color: #05130d; font-weight: 900; font-size: 22px;
+  box-shadow: 0 8px 24px rgba(126, 240, 184, 0.25);
+}
+.eyebrow {
+  font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--accent); font-weight: 700;
+}
+.muted { color: var(--muted); }
+.small { font-size: 12px; color: var(--muted); }
+h1 {
+  font-size: clamp(28px, 4vw, 44px); line-height: 1.08;
+  letter-spacing: -.035em; margin: 8px 0 12px;
+}
+h2 { font-size: 18px; margin: 0 0 6px; letter-spacing: -.015em; }
+h3 { font-size: 14px; margin: 0 0 8px; }
+p { margin: 0 0 12px; }
+
+.lifecycle-bar {
+  display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+  background: rgba(17, 24, 38, 0.85); border: 1px solid var(--line);
+  border-radius: 14px; padding: 10px 14px; margin-bottom: 20px; font-size: 12px;
+}
+.lifecycle-step {
+  padding: 4px 10px; border-radius: 8px; background: var(--panel2);
+  border: 1px solid var(--line); font-weight: 600; color: var(--text);
+}
+.lifecycle-arrow { color: var(--accent); font-weight: 700; }
+
+.warning-banner {
+  padding: 12px 16px; border: 1px solid #6b5327;
+  background: linear-gradient(90deg, rgba(46, 36, 18, 0.92), rgba(31, 25, 15, 0.92));
+  border-radius: 14px; color: #f3deb3; font-size: 12.5px; margin-bottom: 20px;
+  display: flex; gap: 12px; align-items: flex-start;
+}
+
+.hero {
+  display: grid; grid-template-columns: 1.55fr 1fr; gap: 18px;
+  align-items: stretch; margin-bottom: 20px;
+}
+.panel {
+  background: linear-gradient(155deg, rgba(20, 29, 44, 0.96), rgba(13, 19, 30, 0.96));
+  border: 1px solid var(--line); border-radius: 18px; padding: 20px;
+  box-shadow: 0 14px 44px rgba(0, 0, 0, 0.28);
+}
+.status {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--line); background: var(--panel);
+  border-radius: 99px; padding: 7px 13px; color: var(--muted); font-size: 12px;
+}
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); }
+.dot.good { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+
+.controls-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 14px;
+}
+.control-field { display: flex; flex-direction: column; gap: 4px; }
+.control-field label { font-size: 11px; color: var(--muted); font-weight: 600; }
+input, select, textarea {
+  background: var(--bg2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 9px; padding: 8px 10px; font-size: 13px; font-family: inherit;
+}
+input:focus, select:focus, textarea:focus {
+  outline: none; border-color: var(--accent);
+}
+.checkbox-row {
+  display: flex; gap: 16px; flex-wrap: wrap; margin-top: 12px; align-items: center;
+}
+.checkbox-row label {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 12px;
+  color: var(--muted); cursor: pointer;
+}
+.btn-row {
+  display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center;
+}
+button {
+  border: 0; border-radius: 10px; background: var(--accent); color: #05140d;
+  padding: 10px 15px; font-weight: 800; cursor: pointer; font-size: 13px;
+  transition: transform 0.1s ease, opacity 0.15s ease;
+}
+button:hover:not(:disabled) { transform: translateY(-1px); }
+button:disabled { opacity: .5; cursor: wait; }
+button.secondary {
+  background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  font-weight: 600;
+}
+button.blue-btn {
+  background: var(--blue); color: #061224;
+}
+
+.decision-banner {
+  border-radius: 16px; padding: 16px 20px; margin-bottom: 20px;
+  border: 1px solid var(--line); background: var(--panel);
+  display: flex; justify-content: space-between; align-items: center;
+  gap: 16px; flex-wrap: wrap;
+}
+.decision-banner.accepted {
+  border-color: rgba(126, 240, 184, 0.5);
+  background: linear-gradient(90deg, rgba(16, 45, 34, 0.85), rgba(17, 24, 38, 0.95));
+}
+.decision-banner.rejected {
+  border-color: rgba(255, 143, 143, 0.5);
+  background: linear-gradient(90deg, rgba(52, 22, 27, 0.85), rgba(17, 24, 38, 0.95));
+}
+.gate-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.pill {
+  font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 99px;
+  border: 1px solid var(--line); background: var(--panel2);
+}
+.pill.pass { background: var(--accent-dim); color: var(--accent); border-color: rgba(126,240,184,0.35); }
+.pill.fail { background: var(--red-dim); color: var(--red); border-color: rgba(255,143,143,0.35); }
+.pill.warn { background: var(--amber-dim); color: var(--amber); border-color: rgba(247,200,108,0.35); }
+.pill.info { background: var(--blue-dim); color: var(--blue); border-color: rgba(126,182,255,0.35); }
+
+.metrics {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 20px;
+}
+.metric {
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 14px; padding: 15px;
+}
+.metric .value {
+  font-size: 23px; font-weight: 800; letter-spacing: -.03em; margin: 4px 0;
+}
+.metric .label { font-size: 11.5px; color: var(--muted); }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+.strategy-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; margin-bottom: 14px;
+}
+.tag {
+  font-size: 11px; font-weight: 700; padding: 4px 9px; border-radius: 7px;
+  background: var(--accent-dim); color: var(--accent);
+}
+.tag.blue { background: var(--blue-dim); color: var(--blue); }
+.tag.amber { background: var(--amber-dim); color: var(--amber); }
+.tag.red { background: var(--red-dim); color: var(--red); }
+
+.row { padding: 12px 0; border-top: 1px solid var(--line); }
+.row:first-of-type { border-top: 0; }
+.rowtitle { display: flex; justify-content: space-between; gap: 10px; font-weight: 700; align-items: center; }
+.bar { height: 6px; background: #223044; border-radius: 10px; overflow: hidden; margin: 7px 0; }
+.bar span { display: block; height: 100%; background: var(--accent); }
+.bar.blue span { background: var(--blue); }
+.bar.amber span { background: var(--amber); }
+
+.section { margin-top: 20px; }
+.hidden { display: none !important; }
+
+table.data-table {
+  width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px;
+}
+table.data-table th, table.data-table td {
+  padding: 9px 10px; border-bottom: 1px solid var(--line); text-align: left;
+}
+table.data-table th {
+  color: var(--muted); font-weight: 600; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .06em;
+}
+table.data-table tr:hover td { background: rgba(255, 255, 255, 0.02); }
+
+.tasklist { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.task {
+  border: 1px solid var(--line); background: var(--panel2);
+  padding: 13px; border-radius: 12px;
+}
+.task b { font-size: 12.5px; }
+.task p { font-size: 12px; color: var(--muted); margin: 6px 0 0; }
+
+.annotation-box {
+  margin-top: 10px; padding: 10px; border-radius: 10px;
+  background: rgba(13, 19, 29, 0.75); border: 1px solid var(--line);
+}
+.error { color: var(--red); white-space: pre-wrap; font-size: 13px; }
+.footer {
+  font-size: 12px; color: var(--muted); margin-top: 32px;
+  padding-top: 16px; border-top: 1px solid var(--line);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+}
+.spinner {
+  display: inline-block; width: 12px; height: 12px;
+  border: 2px solid #062015; border-top-color: transparent;
+  border-radius: 50%; animation: spin .7s linear infinite;
+  vertical-align: -2px; margin-right: 7px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@media (max-width: 920px) {
+  .hero, .cols { grid-template-columns: 1fr; }
+  .controls-grid, .metrics { grid-template-columns: repeat(2, 1fr); }
+  .tasklist { grid-template-columns: 1fr; }
+}
+@media (max-width: 520px) {
+  .controls-grid, .metrics { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+<main>
+  <header class="top">
+    <div class="brand">
+      <div class="logo">A</div>
+      <div>
+        <div style="font-weight:850;font-size:17px;letter-spacing:-.02em">AgentTune</div>
+        <div class="muted" style="font-size:12px">Autonomous Evidence-Driven AI Workflow Optimizer · Nebius Token Factory</div>
+      </div>
+    </div>
+    <div id="health" class="status"><span class="dot"></span><span>Checking configuration…</span></div>
+  </header>
+
+  <div class="lifecycle-bar">
+    <span class="eyebrow" style="margin-right:6px">Optimization Loop:</span>
+    <span class="lifecycle-step">1. Measure Baseline</span>
+    <span class="lifecycle-arrow">→</span>
+    <span class="lifecycle-step">2. Diagnose Bottlenecks</span>
+    <span class="lifecycle-arrow">→</span>
+    <span class="lifecycle-step">3. Propose Candidate</span>
+    <span class="lifecycle-arrow">→</span>
+    <span class="lifecycle-step">4. Evaluate &amp; Account Fallbacks</span>
+    <span class="lifecycle-arrow">→</span>
+    <span class="lifecycle-step">5. Enforce Acceptance Gates</span>
+    <span class="lifecycle-arrow">→</span>
+    <span class="lifecycle-step">6. Retain Validated Config or Rollback</span>
+  </div>
+
+  <div class="warning-banner" id="epistemic-banner">
+    <div style="font-size:18px;line-height:1">⚠️</div>
+    <div>
+      <b>Evaluation &amp; Cost Honesty Notice:</b>
+      Literal criterion coverage is a lightweight lexical proxy, not definitive semantic correctness.
+      Mock mode generates deterministic synthetic responses for workflow testing and must never be reported as live model performance.
+      Cost is reported as <code>Unavailable</code> unless verified USD-per-million-token prices are configured.
+      Every retry and Nano→Super fallback call is included in latency and token totals.
+    </div>
+  </div>
+
+  <section class="hero">
+    <div class="panel">
+      <div class="eyebrow">Interactive Experiment Control</div>
+      <h1>Optimize AI workflows <span style="color:var(--accent)">without sacrificing quality.</span></h1>
+      <p class="muted">Compare an all-strong-model baseline against complexity-routed candidates with automatic fallback and strict statistical acceptance gates.</p>
+
+      <div class="controls-grid">
+        <div class="control-field">
+          <label for="mode">Execution Mode</label>
+          <select id="mode">
+            <option value="mock">Mock · Deterministic Synthetic</option>
+            <option value="live">Live · Nebius Token Factory API</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <label for="routing_policy">Candidate Routing Policy</label>
+          <select id="routing_policy">
+            <option value="labelled">Labelled Complexity (Reference)</option>
+            <option value="heuristic">Heuristic Classifier (Experimental)</option>
+            <option value="all_nano">All-Nano Stress Test</option>
+          </select>
+        </div>
+        <div class="control-field">
+          <label for="trials">Trials (≥2 for Stability Gate)</label>
+          <input id="trials" type="number" min="1" max="10" value="2">
+        </div>
+        <div class="control-field">
+          <label for="complexity_threshold">Heuristic Threshold (1–10)</label>
+          <input id="complexity_threshold" type="number" min="1" max="10" value="3">
+        </div>
+        <div class="control-field">
+          <label for="minimum_quality">Min Quality Floor (0–1)</label>
+          <input id="minimum_quality" type="number" step="0.01" min="0" max="1" value="0.70">
+        </div>
+        <div class="control-field">
+          <label for="maximum_quality_drop">Max Quality Drop (0–1)</label>
+          <input id="maximum_quality_drop" type="number" step="0.01" min="0" max="1" value="0.02">
+        </div>
+        <div class="control-field">
+          <label for="maximum_latency_cv">Max Latency CV (Stability)</label>
+          <input id="maximum_latency_cv" type="number" step="0.01" min="0.01" max="5" value="0.20">
+        </div>
+        <div class="control-field">
+          <label for="minimum_format_compliance">Min Format Compliance (0–1)</label>
+          <input id="minimum_format_compliance" type="number" step="0.05" min="0" max="1" value="0.80">
+        </div>
+      </div>
+
+      <details style="margin-top:12px">
+        <summary class="small" style="cursor:pointer;color:var(--blue)">Optional: Configure Verified Model Pricing (USD per 1M tokens) &amp; Advanced Flags</summary>
+        <div class="controls-grid" style="margin-top:8px">
+          <div class="control-field">
+            <label for="nano_in_price">Nano Input ($ / 1M tok)</label>
+            <input id="nano_in_price" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div class="control-field">
+            <label for="nano_out_price">Nano Output ($ / 1M tok)</label>
+            <input id="nano_out_price" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div class="control-field">
+            <label for="super_in_price">Super Input ($ / 1M tok)</label>
+            <input id="super_in_price" type="number" step="0.01" min="0" value="0">
+          </div>
+          <div class="control-field">
+            <label for="super_out_price">Super Output ($ / 1M tok)</label>
+            <input id="super_out_price" type="number" step="0.01" min="0" value="0">
+          </div>
+        </div>
+        <div class="checkbox-row">
+          <label><input type="checkbox" id="enable_fallback" checked> Enable Nano → Super Fallback on Truncation/Format Failure</label>
+          <label><input type="checkbox" id="enable_llm_judge"> Enable Experimental Model-Based Judge (Separate Cost)</label>
+          <label><input type="checkbox" id="require_latency_improvement"> Require Latency Improvement Gate</label>
+          <label><input type="checkbox" id="require_cost_improvement"> Require Cost Improvement Gate</label>
+        </div>
+      </details>
+
+      <div class="btn-row">
+        <button id="run" onclick="runBenchmark()">▶ &nbsp;Run Benchmark</button>
+        <button id="opt-btn" class="blue-btn" onclick="runOptimizerLoop()">⚡ &nbsp;Run Bounded Optimizer Loop</button>
+        <button class="secondary" onclick="evaluateRouter()">🔍 &nbsp;Evaluate Heuristic Router</button>
+        <button class="secondary" onclick="loadTasks()">📋 &nbsp;View Task Suite</button>
+        <button class="secondary" id="export" disabled onclick="exportResults()">⬇ &nbsp;Export JSON</button>
+      </div>
+      <div id="message" class="small" style="margin-top:12px">Ready. Select Mock mode for instant deterministic validation, or Live mode when Nebius credentials are configured.</div>
+      <div id="error" class="error" style="margin-top:8px"></div>
+    </div>
+
+    <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+      <div>
+        <div class="eyebrow">Active Governance &amp; Safety</div>
+        <h2 style="font-size:20px;margin-top:6px">Quality-Constrained Optimization</h2>
+        <p class="small">A candidate workflow is accepted only if every required quality, stability, format, and reliability gate passes. Rejected candidates automatically roll back to the baseline.</p>
+      </div>
+      <div>
+        <div class="row">
+          <div class="rowtitle"><span>Baseline Strategy</span><span class="tag blue">Super for all 12 tasks</span></div>
+          <div class="small" id="model-super-label">Reference high-capacity configuration</div>
+        </div>
+        <div class="row">
+          <div class="rowtitle"><span>Candidate Strategy</span><span class="tag">Nano + Super + Fallback</span></div>
+          <div class="small" id="model-nano-label">Routes routine tasks to Nano; retries truncated/invalid outputs on Super</div>
+        </div>
+        <div class="row">
+          <div class="rowtitle"><span>Current Gate Verdict</span><span id="gate" class="pill info">Not run</span></div>
+          <div class="small" id="retained-config-label">Active config: baseline (default)</div>
+        </div>
+        <div class="row">
+          <div class="rowtitle"><span>Workflow Diagnosis</span><span class="tag amber" id="diag-badge">Pending</span></div>
+          <div class="small" id="diag-summary">Run a benchmark or optimizer loop to diagnose routine vs. complex latency share and fallback hotspots.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="decision-section" class="decision-banner hidden">
+    <div>
+      <div class="eyebrow" id="decision-mode-label">EXPERIMENT DECISION</div>
+      <h2 id="decision-title" style="font-size:21px;margin:4px 0">—</h2>
+      <div id="decision-reasons" class="small"></div>
+      <div id="gate-pills" class="gate-pills"></div>
+    </div>
+    <div style="text-align:right">
+      <div class="small">Retained Configuration</div>
+      <div id="decision-active-config" style="font-size:20px;font-weight:800;color:var(--accent)">baseline</div>
+      <div id="decision-exp-id" class="small" style="font-family:monospace"></div>
+    </div>
+  </section>
+
+  <section class="metrics">
+    <div class="metric">
+      <div class="label">Baseline Coverage (Proxy)</div>
+      <div id="m-base" class="value">—</div>
+      <div id="m-base-sub" class="label">lexical criterion match</div>
+    </div>
+    <div class="metric">
+      <div class="label">Candidate Coverage (Proxy)</div>
+      <div id="m-route" class="value">—</div>
+      <div id="m-route-sub" class="label">lexical criterion match</div>
+    </div>
+    <div class="metric">
+      <div class="label">Latency Reduction</div>
+      <div id="m-latency" class="value">—</div>
+      <div id="m-latency-sub" class="label">mean strategy latency</div>
+    </div>
+    <div class="metric">
+      <div class="label">Estimated Cost Change</div>
+      <div id="m-cost" class="value">—</div>
+      <div id="m-cost-sub" class="label">requires verified prices</div>
+    </div>
+    <div class="metric">
+      <div class="label">Candidate Latency CV</div>
+      <div id="m-cv" class="value">—</div>
+      <div id="m-cv-sub" class="label">stability across trials</div>
+    </div>
+    <div class="metric">
+      <div class="label">Fallback Events</div>
+      <div id="m-fallback" class="value">—</div>
+      <div id="m-fallback-sub" class="label">Nano → Super retries</div>
+    </div>
+    <div class="metric">
+      <div class="label">Format Compliance</div>
+      <div id="m-format" class="value">—</div>
+      <div id="m-format-sub" class="label">candidate pass rate</div>
+    </div>
+    <div class="metric">
+      <div class="label">Paired Task Wins / Losses</div>
+      <div id="m-paired" class="value">—</div>
+      <div id="m-paired-sub" class="label">quality wins / ties / losses</div>
+    </div>
+  </section>
+
+  <section id="optimizer-section" class="section panel hidden">
+    <div class="strategy-head">
+      <div>
+        <div class="eyebrow">Bounded Autonomous Proposal Loop</div>
+        <h2 id="opt-headline">Candidate Policy Exploration</h2>
+        <div class="small" id="opt-sub">Evaluated bounded candidate routing policies against the baseline on the same task set.</div>
+      </div>
+      <span id="opt-retained-tag" class="tag">Retained: baseline</span>
+    </div>
+    <div id="opt-diagnosis" class="small" style="margin-bottom:12px"></div>
+    <div style="overflow-x:auto">
+      <table class="data-table" id="opt-table">
+        <thead>
+          <tr>
+            <th>Candidate Policy</th>
+            <th>Routing / Fallback</th>
+            <th>Quality Proxy</th>
+            <th>Quality Δ</th>
+            <th>Mean Latency</th>
+            <th>Latency Δ</th>
+            <th>Latency CV</th>
+            <th>Fallbacks</th>
+            <th>Cost</th>
+            <th>Verdict</th>
+          </tr>
+        </thead>
+        <tbody id="opt-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="router-eval-section" class="section panel hidden">
+    <div class="strategy-head">
+      <div>
+        <div class="eyebrow">Experimental Classifier Audit</div>
+        <h2>Heuristic Difficulty Estimator Evaluation</h2>
+        <div class="small" id="router-eval-note">Measured against predefined benchmark complexity labels.</div>
+      </div>
+      <span id="router-eval-badge" class="tag blue">—</span>
+    </div>
+    <div id="router-eval-summary" class="small" style="margin-bottom:10px"></div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Labelled Complexity</th>
+            <th>Predicted Complexity</th>
+            <th>Selected Model</th>
+            <th>Score</th>
+            <th>Match</th>
+            <th>Heuristic Signals</th>
+          </tr>
+        </thead>
+        <tbody id="router-eval-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="cols">
+    <div class="panel">
+      <div class="strategy-head">
+        <div>
+          <div class="eyebrow">Reference Control</div>
+          <h2>Baseline Strategy</h2>
+          <div class="muted small">Stronger model (Super) for every task</div>
+        </div>
+        <span class="tag blue">Control</span>
+      </div>
+      <div id="baseline-summary" class="muted small">Run a benchmark to view baseline measurements.</div>
+      <div id="baseline-results" style="margin-top:10px"></div>
+    </div>
+
+    <div class="panel">
+      <div class="strategy-head">
+        <div>
+          <div class="eyebrow">Candidate Workflow</div>
+          <h2>Routed Strategy</h2>
+          <div class="muted small">Complexity-routed with bounded Super fallback</div>
+        </div>
+        <span class="tag">Candidate</span>
+      </div>
+      <div id="routed-summary" class="muted small">Run a benchmark to view candidate measurements.</div>
+      <div id="routed-results" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section id="paired-section" class="section panel hidden">
+    <div class="strategy-head">
+      <div>
+        <div class="eyebrow">Per-Task Differential Analysis</div>
+        <h2>Paired Task Comparison (Baseline vs. Candidate)</h2>
+      </div>
+      <span class="tag blue" id="paired-badge">12 Paired Tasks</span>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Task ID</th>
+            <th>Complexity</th>
+            <th>Candidate Route</th>
+            <th>Baseline Coverage</th>
+            <th>Candidate Coverage</th>
+            <th>Coverage Δ</th>
+            <th>Baseline Latency</th>
+            <th>Candidate Latency</th>
+            <th>Latency Reduction</th>
+            <th>Fallbacks</th>
+          </tr>
+        </thead>
+        <tbody id="paired-tbody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="tasks-section" class="section panel hidden">
+    <div class="strategy-head">
+      <div>
+        <div class="eyebrow">Versioned Evaluation Dataset</div>
+        <h2>Benchmark Task Suite &amp; Rubrics</h2>
+      </div>
+      <span id="task-count" class="tag blue">12 tasks</span>
+    </div>
+    <div id="tasks" class="tasklist"></div>
+  </section>
+
+  <section class="section panel">
+    <div class="strategy-head">
+      <div>
+        <div class="eyebrow">Audit Trail &amp; Reproducibility</div>
+        <h2>Recorded Experiment History</h2>
+        <div class="small">Live and Mock runs are labeled and filtered separately so synthetic runs are never mixed with live measurements.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <select id="history-filter" onchange="loadHistory()">
+          <option value="">All Modes (Labeled)</option>
+          <option value="live">Live Runs Only</option>
+          <option value="mock">Mock Runs Only</option>
+        </select>
+        <button class="secondary" onclick="loadHistory()">↻ Refresh</button>
+      </div>
+    </div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Timestamp (UTC)</th>
+            <th>Mode</th>
+            <th>Policy</th>
+            <th>Trials</th>
+            <th>Baseline Cov.</th>
+            <th>Candidate Cov.</th>
+            <th>Quality Δ</th>
+            <th>Baseline Lat.</th>
+            <th>Candidate Lat.</th>
+            <th>Cost</th>
+            <th>Decision</th>
+          </tr>
+        </thead>
+        <tbody id="history-tbody">
+          <tr><td colspan="11" class="small">Loading experiment history…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="footer">
+    <div>AgentTune v1.0.0 · MIT License · Built for the Nebius × NVIDIA Global AI Hackathon</div>
+    <div>Quality proxy: literal criterion coverage + structural/safety rubrics · Human approval required before production deployment</div>
+  </footer>
+</main>
+
+<script>
+let lastResults = null;
+let currentExperimentId = null;
+
+function fmt(v, d = 2) {
+  return v == null || Number.isNaN(Number(v)) ? '—' : Number(v).toFixed(d);
+}
+
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[c]));
+}
+
+function getPricingPayload() {
+  const ni = parseFloat(document.getElementById('nano_in_price').value) || 0;
+  const no = parseFloat(document.getElementById('nano_out_price').value) || 0;
+  const si = parseFloat(document.getElementById('super_in_price').value) || 0;
+  const so = parseFloat(document.getElementById('super_out_price').value) || 0;
+  if (ni > 0 || no > 0 || si > 0 || so > 0) {
+    return {
+      nano_input_price: ni,
+      nano_output_price: no,
+      super_input_price: si,
+      super_output_price: so
+    };
+  }
+  return null;
+}
+
+async function refreshHealth() {
+  try {
+    const r = await fetch('/api/health');
+    const h = await r.json();
+    const ok = h.api_key_configured && h.nano_model_configured && h.super_model_configured;
+    document.getElementById('health').innerHTML =
+      `<span class="dot ${ok ? 'good' : ''}"></span>` +
+      `<span>${ok ? 'Live Nebius API Ready' : 'Mock Mode Ready · Live API Unconfigured'} · ${h.task_count} tasks · v${escapeHtml(h.benchmark_version || '1.2')}</span>`;
+    if (h.super_model) {
+      document.getElementById('model-super-label').textContent = `Super: ${h.super_model}`;
+    }
+    if (h.nano_model) {
+      document.getElementById('model-nano-label').textContent = `Nano: ${h.nano_model} (with Super fallback)`;
+    }
+  } catch (e) {
+    document.getElementById('health').innerHTML = '<span class="dot"></span><span>Backend unavailable</span>';
+  }
+}
+
+function renderStrategy(report, targetId, summaryId, strategyName) {
+  const formatRate = report.format_compliance_rate;
+  const formatText = formatRate == null ? 'Format compliance unavailable' : `Format compliance ${fmt(formatRate * 100, 1)}%`;
+  const fallbackCount = report.fallback_count ?? 0;
+  const totalCalls = report.total_calls ?? report.task_count;
+  const costStr = report.total_cost_usd == null ? 'Unavailable (set verified prices)' : '$' + fmt(report.total_cost_usd, 6);
+
+  let judgeHtml = '';
+  if (report.average_llm_judge_score != null) {
+    const jCost = report.llm_judge_cost_usd != null ? ` ($${fmt(report.llm_judge_cost_usd, 6)})` : '';
+    judgeHtml = `<br><span class="small" style="color:var(--blue)">Experimental LLM Judge Score: <b>${fmt(report.average_llm_judge_score * 100, 1)}%</b>${jCost} (inferred estimate, not ground truth)</span>`;
+  }
+
+  document.getElementById(summaryId).innerHTML =
+    `<div style="padding:10px 12px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)">` +
+    `<b>${fmt(report.average_criterion_coverage * 100, 1)}%</b> lexical coverage · ` +
+    `<b>${fmt((report.average_rubric_score ?? report.average_criterion_coverage) * 100, 1)}%</b> rubric score · ` +
+    `<b>${fmt(report.total_latency_ms / 1000, 2)} s</b> total (${fmt(report.average_latency_ms, 0)} ms/task)<br>` +
+    `<span class="small">Calls: ${totalCalls} (Nano: ${report.nano_calls ?? 0}, Super: ${report.super_calls ?? 0}, Fallbacks: ${fallbackCount}) · ` +
+    `Tokens: ${report.total_input_tokens} in / ${report.total_output_tokens} out · Cost: ${costStr}<br>` +
+    `${formatText} · Truncated outputs: ${report.output_limit_count ?? 0} · Retries: ${report.provider_retries ?? 0}</span>` +
+    judgeHtml +
+    `</div>`;
+
+  const el = document.getElementById(targetId);
+  el.innerHTML = '';
+
+  for (const r of report.results || []) {
+    const d = document.createElement('div');
+    d.className = 'row';
+    const compliance = r.format_compliant == null ? 'Unavailable' : (r.format_compliant ? 'Pass' : 'Flagged');
+    const fbBadge = r.fallback_triggered
+      ? `<span class="tag amber" style="margin-left:6px">Fallback → Super (${escapeHtml(r.fallback_reason)})</span>`
+      : '';
+    const degBadge = r.degraded
+      ? `<span class="tag red" style="margin-left:6px">Degraded</span>`
+      : '';
+
+    let attemptsHtml = '';
+    if (r.attempts && r.attempts.length > 1) {
+      attemptsHtml = `<div class="small" style="margin-top:6px;padding:6px 8px;background:rgba(247,200,108,0.08);border-radius:8px">` +
+        `<b>Call trace (${r.attempts.length} calls):</b> ` +
+        r.attempts.map((a, idx) =>
+          `#${idx + 1} ${escapeHtml(a.model_kind.toUpperCase())} (${fmt(a.latency_ms, 0)} ms, ${a.input_tokens ?? '?'}→${a.output_tokens ?? '?'} tok, finish=${escapeHtml(a.finish_reason)})`
+        ).join(' → ') +
+        `</div>`;
+    }
+
+    const expId = currentExperimentId || 'manual';
+
+    d.innerHTML =
+      `<div class="rowtitle">` +
+      `<span>${escapeHtml(r.task_id)} <span class="small">(${escapeHtml(r.complexity)})</span>${fbBadge}${degBadge}</span>` +
+      `<span class="small">${escapeHtml((r.executed_model_kind || r.model_kind || '').toUpperCase())} · ${fmt(r.latency_ms, 0)} ms</span>` +
+      `</div>` +
+      `<div class="bar ${(r.executed_model_kind || r.model_kind) === 'super' ? 'blue' : ''}"><span style="width:${Math.max(3, (r.criterion_coverage || 0) * 100)}%"></span></div>` +
+      `<div class="small">Coverage: <b>${fmt((r.criterion_coverage || 0) * 100, 0)}%</b> · Rubric: ${fmt((r.rubric_score ?? r.criterion_coverage ?? 0) * 100, 0)}% · ${r.input_tokens ?? '?'} in / ${r.output_tokens ?? '?'} out tok · Format: ${compliance}${r.output_limit_reached ? ' · <span style="color:var(--red)">Truncated</span>' : ''}</div>` +
+      `<div class="small" style="margin-top:2px">Route reason: ${escapeHtml(r.routing_reason || '—')}</div>` +
+      attemptsHtml +
+      `<details style="margin-top:7px"><summary class="small" style="cursor:pointer;color:var(--blue)">Inspect output, criteria &amp; human review</summary>` +
+      `<p class="small" style="white-space:pre-wrap;margin-top:8px;padding:10px;background:var(--bg2);border-radius:8px;border:1px solid var(--line)">${escapeHtml(r.output || '(output omitted)')}</p>` +
+      `<p class="small"><b>Matched criteria:</b> ${escapeHtml((r.criteria_matched || []).join(', ') || 'none')}<br>` +
+      `<b>Missing criteria:</b> ${escapeHtml((r.criteria_missing || []).join(', ') || 'none')}</p>` +
+      `<div class="annotation-box">` +
+      `<div class="small" style="margin-bottom:6px"><b>Human Review Annotation (${escapeHtml(strategyName)} · ${escapeHtml(r.task_id)}):</b></div>` +
+      `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">` +
+      `<select id="verdict-${strategyName}-${r.task_id}"><option value="pass">Pass</option><option value="borderline">Borderline</option><option value="fail">Fail</option></select>` +
+      `<input type="number" id="score-${strategyName}-${r.task_id}" min="0" max="1" step="0.1" value="${fmt(r.criterion_coverage, 1)}" style="width:75px" title="Human score 0.0-1.0">` +
+      `<input type="text" id="notes-${strategyName}-${r.task_id}" placeholder="Reviewer notes on semantic quality…" style="flex:1;min-width:160px">` +
+      `<button class="secondary" style="padding:6px 10px;font-size:12px" onclick="submitAnnotation('${escapeHtml(expId)}','${escapeHtml(r.task_id)}','${escapeHtml(strategyName)}')">Save Review</button>` +
+      `<span id="ann-status-${strategyName}-${r.task_id}" class="small"></span>` +
+      `</div></div></details>`;
+
+    el.appendChild(d);
+  }
+}
+
+async function submitAnnotation(expId, taskId, strategy) {
+  const verdict = document.getElementById(`verdict-${strategy}-${taskId}`).value;
+  const human_score = parseFloat(document.getElementById(`score-${strategy}-${taskId}`).value) || 0;
+  const notes = document.getElementById(`notes-${strategy}-${taskId}`).value;
+  const statusEl = document.getElementById(`ann-status-${strategy}-${taskId}`);
+  statusEl.textContent = 'Saving…';
+  try {
+    const r = await fetch('/api/annotations', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        experiment_id: expId,
+        task_id: taskId,
+        strategy: strategy,
+        verdict: verdict,
+        human_score: human_score,
+        notes: notes
+      })
+    });
+    if (!r.ok) throw new Error('Failed to save');
+    statusEl.textContent = '✓ Saved';
+    statusEl.style.color = 'var(--accent)';
+  } catch (e) {
+    statusEl.textContent = 'Error saving';
+    statusEl.style.color = 'var(--red)';
+  }
+}
+
+function renderPairedAnalysis(paired) {
+  const sec = document.getElementById('paired-section');
+  if (!paired || !paired.paired_tasks || !paired.paired_tasks.length) {
+    sec.classList.add('hidden');
+    return;
+  }
+  sec.classList.remove('hidden');
+  document.getElementById('paired-badge').textContent =
+    `${paired.paired_task_count} tasks · Quality W/T/L: ${paired.quality_wins}/${paired.quality_ties}/${paired.quality_losses}`;
+  const tbody = document.getElementById('paired-tbody');
+  tbody.innerHTML = '';
+  for (const row of paired.paired_tasks) {
+    const tr = document.createElement('tr');
+    const qDelta = row.quality_delta * 100;
+    const qColor = qDelta > 0 ? 'var(--accent)' : (qDelta < 0 ? 'var(--red)' : 'var(--muted)');
+    const latRed = row.latency_reduction_percent;
+    const lColor = latRed > 0 ? 'var(--accent)' : (latRed < 0 ? 'var(--red)' : 'var(--muted)');
+    tr.innerHTML =
+      `<td><b>${escapeHtml(row.task_id)}</b></td>` +
+      `<td>${escapeHtml(row.complexity)}</td>` +
+      `<td><span class="tag ${row.candidate_model_kind === 'super' ? 'blue' : ''}">${escapeHtml(row.candidate_model_kind.toUpperCase())}</span></td>` +
+      `<td>${fmt(row.baseline_quality_mean * 100, 1)}%</td>` +
+      `<td>${fmt(row.candidate_quality_mean * 100, 1)}%</td>` +
+      `<td style="color:${qColor};font-weight:700">${qDelta > 0 ? '+' : ''}${fmt(qDelta, 1)} pp</td>` +
+      `<td>${fmt(row.baseline_latency_mean_ms, 0)} ms</td>` +
+      `<td>${fmt(row.candidate_latency_mean_ms, 0)} ms</td>` +
+      `<td style="color:${lColor};font-weight:700">${latRed == null ? '—' : (latRed > 0 ? '+' : '') + fmt(latRed, 1) + '%'}</td>` +
+      `<td>${row.candidate_fallbacks || 0}</td>`;
+    tbody.appendChild(tr);
+  }
+}
+
+async function runBenchmark() {
+  const btn = document.getElementById('run');
+  const msg = document.getElementById('message');
+  const err = document.getElementById('error');
+  btn.disabled = true;
+  const mode = document.getElementById('mode').value;
+  const routing_policy = document.getElementById('routing_policy').value;
+  const trials = parseInt(document.getElementById('trials').value, 10) || 2;
+  const complexity_threshold = parseInt(document.getElementById('complexity_threshold').value, 10) || 3;
+  const minimum_quality = parseFloat(document.getElementById('minimum_quality').value) || 0.70;
+  const maximum_quality_drop = parseFloat(document.getElementById('maximum_quality_drop').value) || 0.02;
+  const maximum_latency_cv = parseFloat(document.getElementById('maximum_latency_cv').value) || 0.20;
+  const minimum_format_compliance = parseFloat(document.getElementById('minimum_format_compliance').value) || 0.0;
+  const enable_fallback = document.getElementById('enable_fallback').checked;
+  const enable_llm_judge = document.getElementById('enable_llm_judge').checked;
+  const require_latency_improvement = document.getElementById('require_latency_improvement').checked;
+  const require_cost_improvement = document.getElementById('require_cost_improvement').checked;
+  const pricing = getPricingPayload();
+
+  btn.innerHTML = '<span class="spinner"></span>Running benchmark…';
+  msg.textContent = mode === 'mock'
+    ? `Running ${trials} deterministic simulated trial(s)…`
+    : `Running ${trials} live Nebius Token Factory trial(s). This may take 1–3 minutes…`;
+  err.textContent = '';
+
+  try {
+    const r = await fetch('/api/benchmark', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        include_outputs: true,
+        mode,
+        routing_policy,
+        complexity_threshold,
+        enable_fallback,
+        enable_llm_judge,
+        trials,
+        minimum_quality,
+        maximum_quality_drop,
+        maximum_latency_cv,
+        minimum_format_compliance,
+        require_latency_improvement,
+        require_cost_improvement,
+        pricing
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Benchmark request failed');
+
+    lastResults = data;
+    const exp = data.experiment;
+    const b = data.baseline;
+    const o = data.routed;
+    const c = data.comparison;
+    currentExperimentId = exp.experiment_id;
+
+    // Decision Banner
+    const banner = document.getElementById('decision-section');
+    banner.classList.remove('hidden', 'accepted', 'rejected');
+    banner.classList.add(c.accepted ? 'accepted' : 'rejected');
+    document.getElementById('decision-mode-label').textContent =
+      `${c.simulated ? 'SIMULATED MOCK RUN' : 'LIVE NEBIUS RUN'} · ${c.trials} TRIAL(S) · POLICY: ${c.routing_policy.toUpperCase()}`;
+    document.getElementById('decision-title').textContent = c.decision;
+    document.getElementById('decision-reasons').textContent = (c.decision_reasons || []).join(' ');
+    document.getElementById('decision-active-config').textContent = c.active_configuration;
+    document.getElementById('decision-active-config').style.color = c.accepted ? 'var(--accent)' : 'var(--amber)';
+    document.getElementById('decision-exp-id').textContent = `ID: ${exp.experiment_id.slice(0, 12)}…`;
+
+    const gb = c.gate_breakdown || {};
+    const pillsEl = document.getElementById('gate-pills');
+    pillsEl.innerHTML =
+      `<span class="pill ${gb.minimum_quality_passed ? 'pass' : 'fail'}">Quality Floor ≥ ${fmt(minimum_quality * 100, 0)}%: ${gb.minimum_quality_passed ? 'PASS' : 'FAIL'}</span>` +
+      `<span class="pill ${gb.quality_drop_passed ? 'pass' : 'fail'}">Max Drop ≤ ${fmt(maximum_quality_drop * 100, 1)} pp: ${gb.quality_drop_passed ? 'PASS' : 'FAIL'}</span>` +
+      `<span class="pill ${gb.latency_stability_passed ? 'pass' : 'fail'}">Latency Stability CV ≤ ${fmt(maximum_latency_cv, 2)}: ${gb.latency_stability_passed ? 'PASS' : 'FAIL'}</span>` +
+      `<span class="pill ${gb.format_compliance_passed !== false ? 'pass' : 'fail'}">Format Compliance: ${gb.format_compliance_passed !== false ? 'PASS' : 'FAIL'}</span>`;
+
+    // Metrics Cards
+    const bQualStats = c.baseline_quality_stats || {};
+    const cQualStats = c.candidate_quality_stats || {};
+    const bLatStats = c.baseline_latency_stats || {};
+    const cLatStats = c.candidate_latency_stats || {};
+
+    document.getElementById('m-base').textContent = fmt((bQualStats.mean ?? b.average_criterion_coverage) * 100, 1) + '%';
+    document.getElementById('m-base-sub').textContent =
+      bQualStats.ci95_low != null
+        ? `95% CI: [${fmt(bQualStats.ci95_low * 100, 1)}%, ${fmt(bQualStats.ci95_high * 100, 1)}%]`
+        : 'single trial (no CI)';
+
+    document.getElementById('m-route').textContent = fmt((cQualStats.mean ?? o.average_criterion_coverage) * 100, 1) + '%';
+    const qDelta = c.coverage_delta_percentage_points ?? 0;
+    document.getElementById('m-route-sub').textContent =
+      `Δ vs baseline: ${qDelta > 0 ? '+' : ''}${fmt(qDelta, 2)} pp`;
+
+    document.getElementById('m-latency').textContent =
+      c.latency_reduction_percent == null ? '—' : (c.latency_reduction_percent > 0 ? '+' : '') + fmt(c.latency_reduction_percent, 1) + '%';
+    document.getElementById('m-latency-sub').textContent =
+      `Base ${fmt((bLatStats.mean || 0) / 1000, 2)}s vs Cand ${fmt((cLatStats.mean || 0) / 1000, 2)}s (p95: ${fmt((cLatStats.p95 || 0) / 1000, 2)}s)`;
+
+    document.getElementById('m-cost').textContent =
+      c.cost_reduction_percent == null ? 'Unavailable' : (c.cost_reduction_percent > 0 ? '+' : '') + fmt(c.cost_reduction_percent, 1) + '%';
+    document.getElementById('m-cost-sub').textContent =
+      c.cost_is_known
+        ? `Base $${fmt(exp.baseline_cost_usd, 5)} vs Cand $${fmt(exp.candidate_cost_usd, 5)}`
+        : 'Set verified model prices above';
+
+    const cv = cLatStats.coefficient_of_variation;
+    document.getElementById('m-cv').textContent = cv == null ? 'n < 2' : fmt(cv, 3);
+    document.getElementById('m-cv-sub').textContent =
+      c.candidate_latency_stability_passed ? `Within ≤ ${fmt(maximum_latency_cv, 2)} limit` : 'Failed stability gate';
+
+    document.getElementById('m-fallback').textContent = exp.candidate_fallback_count ?? o.fallback_count ?? 0;
+    document.getElementById('m-fallback-sub').textContent =
+      `${o.fallback_count ?? 0} in Trial 1 · ${exp.provider_retries ?? 0} provider retries`;
+
+    document.getElementById('m-format').textContent = fmt((o.format_compliance_rate ?? 1) * 100, 1) + '%';
+    document.getElementById('m-format-sub').textContent =
+      `${o.output_limit_count ?? 0} truncated · ${o.degraded_count ?? 0} degraded`;
+
+    if (data.paired_analysis) {
+      const pa = data.paired_analysis;
+      document.getElementById('m-paired').textContent = `${pa.quality_wins}W / ${pa.quality_ties}T / ${pa.quality_losses}L`;
+      document.getElementById('m-paired-sub').textContent = `${pa.latency_wins}/${pa.paired_task_count} faster on candidate`;
+      renderPairedAnalysis(pa);
+    }
+
+    if (data.diagnostics && data.diagnostics.findings) {
+      document.getElementById('diag-badge').textContent = 'Diagnosed';
+      document.getElementById('diag-summary').textContent = data.diagnostics.findings.join(' ');
+    }
+
+    const gateEl = document.getElementById('gate');
+    gateEl.textContent = c.accepted ? 'ACCEPTED' : 'REJECTED';
+    gateEl.className = 'pill ' + (c.accepted ? 'pass' : 'fail');
+    document.getElementById('retained-config-label').textContent = `Active config: ${c.active_configuration}`;
+
+    renderStrategy(b, 'baseline-results', 'baseline-summary', 'baseline');
+    renderStrategy(o, 'routed-results', 'routed-summary', 'routed');
+    document.getElementById('export').disabled = false;
+
+    msg.textContent = c.simulated
+      ? 'Mock benchmark completed. Synthetic metrics validate workflow gates and accounting only.'
+      : 'Live Nebius benchmark completed. Inspect per-task outputs and human review controls below.';
+
+    loadHistory();
+  } catch (e) {
+    err.textContent = e.message;
+    msg.textContent = 'Benchmark did not complete.';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '▶ &nbsp;Run Benchmark';
+  }
+}
+
+async function runOptimizerLoop() {
+  const btn = document.getElementById('opt-btn');
+  const msg = document.getElementById('message');
+  const err = document.getElementById('error');
+  btn.disabled = true;
+  err.textContent = '';
+
+  const mode = document.getElementById('mode').value;
+  const trials = Math.max(2, parseInt(document.getElementById('trials').value, 10) || 2);
+  const minimum_quality = parseFloat(document.getElementById('minimum_quality').value) || 0.70;
+  const maximum_quality_drop = parseFloat(document.getElementById('maximum_quality_drop').value) || 0.02;
+  const maximum_latency_cv = parseFloat(document.getElementById('maximum_latency_cv').value) || 0.20;
+  const minimum_format_compliance = parseFloat(document.getElementById('minimum_format_compliance').value) || 0.80;
+  const pricing = getPricingPayload();
+
+  btn.innerHTML = '<span class="spinner"></span>Optimizing…';
+  msg.textContent = `Running bounded optimizer loop across 4 candidate policies (${trials} trials each)…`;
+
+  try {
+    const r = await fetch('/api/optimize', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        mode,
+        trials,
+        max_candidates: 4,
+        minimum_quality,
+        maximum_quality_drop,
+        maximum_latency_cv,
+        minimum_format_compliance,
+        pricing
+      })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.detail || 'Optimization loop failed');
+
+    lastResults = data;
+    document.getElementById('export').disabled = false;
+
+    const sec = document.getElementById('optimizer-section');
+    sec.classList.remove('hidden');
+    document.getElementById('opt-headline').textContent = data.decision;
+    document.getElementById('opt-retained-tag').textContent = `Retained: ${data.retained_configuration}`;
+    document.getElementById('opt-retained-tag').className = 'tag ' + (data.recommended_candidate ? '' : 'amber');
+    document.getElementById('opt-diagnosis').innerHTML =
+      `<b>Baseline Reference:</b> ${fmt(data.baseline_summary.quality_mean * 100, 1)}% coverage · ${fmt(data.baseline_summary.latency_mean_ms / 1000, 2)}s mean latency · ` +
+      `<b>Diagnosis:</b> ${escapeHtml((data.diagnosis.findings || []).join(' '))}`;
+
+    const tbody = document.getElementById('opt-tbody');
+    tbody.innerHTML = '';
+    for (const c of data.candidates || []) {
+      const tr = document.createElement('tr');
+      const isWinner = data.recommended_candidate && data.recommended_candidate.candidate_id === c.candidate_id;
+      tr.innerHTML =
+        `<td><b>${escapeHtml(c.name)}</b>${isWinner ? ' <span class="tag">Recommended</span>' : ''}<div class="small">${escapeHtml(c.description)}</div></td>` +
+        `<td><code>${escapeHtml(c.routing_policy)}</code> · FB: ${c.enable_fallback ? 'On' : 'Off'}</td>` +
+        `<td><b>${fmt(c.quality_mean * 100, 1)}%</b></td>` +
+        `<td style="color:${c.quality_delta_pp >= 0 ? 'var(--accent)' : 'var(--red)'}">${c.quality_delta_pp > 0 ? '+' : ''}${fmt(c.quality_delta_pp, 2)} pp</td>` +
+        `<td>${fmt(c.latency_mean_ms / 1000, 2)} s</td>` +
+        `<td style="color:${(c.latency_reduction_percent || 0) > 0 ? 'var(--accent)' : 'var(--red)'}">${c.latency_reduction_percent == null ? '—' : (c.latency_reduction_percent > 0 ? '+' : '') + fmt(c.latency_reduction_percent, 1) + '%'}</td>` +
+        `<td>${c.latency_cv == null ? '—' : fmt(c.latency_cv, 3)}</td>` +
+        `<td>${c.fallback_count}</td>` +
+        `<td>${c.cost_mean_usd == null ? 'Unavailable' : '$' + fmt(c.cost_mean_usd, 5)}</td>` +
+        `<td><span class="pill ${c.accepted ? 'pass' : 'fail'}">${c.accepted ? 'ACCEPTED' : 'REJECTED'}</span><div class="small" style="margin-top:4px">${escapeHtml((c.reasons || []).join(' '))}</div></td>`;
+      tbody.appendChild(tr);
+    }
+    sec.scrollIntoView({behavior: 'smooth'});
+    msg.textContent = 'Bounded optimization loop completed.';
+  } catch (e) {
+    err.textContent = e.message;
+    msg.textContent = 'Optimization loop failed.';
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '⚡ &nbsp;Run Bounded Optimizer Loop';
+  }
+}
+
+async function evaluateRouter() {
+  const sec = document.getElementById('router-eval-section');
+  sec.classList.remove('hidden');
+  const threshold = parseInt(document.getElementById('complexity_threshold').value, 10) || 3;
+  try {
+    const r = await fetch(`/api/router/evaluate?threshold=${threshold}`);
+    const data = await r.json();
+    document.getElementById('router-eval-badge').textContent =
+      `Accuracy: ${fmt(data.accuracy * 100, 1)}% (${data.correct_count}/${data.task_count}) · Threshold=${data.threshold}`;
+    document.getElementById('router-eval-note').textContent = data.note;
+    const cm = data.confusion_matrix;
+    document.getElementById('router-eval-summary').innerHTML =
+      `<b>Confusion Matrix:</b> Routine→Routine: ${cm.routine.routine}, Routine→Complex: ${cm.routine.complex}, ` +
+      `Complex→Complex: ${cm.complex.complex}, Complex→Routine (Risk): ${cm.complex.routine} · ` +
+      `<b>Complex Precision:</b> ${fmt(data.precision_complex * 100, 1)}% · <b>Complex Recall:</b> ${fmt(data.recall_complex * 100, 1)}% · <b>F1:</b> ${fmt(data.f1_complex * 100, 1)}%`;
+
+    const tbody = document.getElementById('router-eval-tbody');
+    tbody.innerHTML = '';
+    for (const p of data.predictions || []) {
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td><b>${escapeHtml(p.task_id)}</b></td>` +
+        `<td>${escapeHtml(p.expected)}</td>` +
+        `<td>${escapeHtml(p.predicted)}</td>` +
+        `<td><span class="tag ${p.model_kind === 'super' ? 'blue' : ''}">${escapeHtml(p.model_kind.toUpperCase())}</span></td>` +
+        `<td>${p.score}</td>` +
+        `<td><span class="pill ${p.correct ? 'pass' : 'fail'}">${p.correct ? 'MATCH' : 'MISMATCH'}</span></td>` +
+        `<td class="small">${escapeHtml((p.reasons || []).join('; '))}</td>`;
+      tbody.appendChild(tr);
+    }
+    sec.scrollIntoView({behavior: 'smooth'});
+  } catch (e) {
+    document.getElementById('error').textContent = e.message;
+  }
+}
+
+async function loadTasks() {
+  const sec = document.getElementById('tasks-section');
+  sec.classList.remove('hidden');
+  const el = document.getElementById('tasks');
+  el.innerHTML = 'Loading…';
+  try {
+    const r = await fetch('/api/tasks');
+    const tasks = await r.json();
+    document.getElementById('task-count').textContent = tasks.length + ' tasks';
+    el.innerHTML = '';
+    for (const t of tasks) {
+      const d = document.createElement('div');
+      d.className = 'task';
+      d.innerHTML =
+        `<div style="display:flex;justify-content:space-between;align-items:center">` +
+        `<b>${escapeHtml(t.id)}</b>` +
+        `<span class="tag ${t.complexity === 'complex' ? 'blue' : ''}">${escapeHtml(t.complexity)} · ${escapeHtml(t.domain || 'general')}</span>` +
+        `</div>` +
+        `<p>${escapeHtml(t.prompt)}</p>` +
+        `<p style="color:var(--accent)"><b>Required terms:</b> ${escapeHtml(t.criteria.join(' · '))}</p>` +
+        (t.reference_notes ? `<p class="small"><b>Rubric guidance:</b> ${escapeHtml(t.reference_notes)}</p>` : '');
+      el.appendChild(d);
+    }
+  } catch (e) {
+    el.textContent = 'Could not load tasks.';
+  }
+  sec.scrollIntoView({behavior: 'smooth'});
+}
+
+async function loadHistory() {
+  const filter = document.getElementById('history-filter').value;
+  const tbody = document.getElementById('history-tbody');
+  try {
+    const url = filter ? `/api/experiments?limit=25&mode=${encodeURIComponent(filter)}` : '/api/experiments?limit=25';
+    const r = await fetch(url);
+    const data = await r.json();
+    const list = data.experiments || [];
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="11" class="small">No recorded experiments match the filter.</td></tr>';
+      return;
+    }
+    tbody.innerHTML = '';
+    for (const exp of list) {
+      const tr = document.createElement('tr');
+      const isLive = exp.mode === 'live';
+      const ts = (exp.timestamp_utc || '').replace('T', ' ').slice(0, 19);
+      const qDelta = exp.quality_delta_percentage_points;
+      const costText = exp.cost_is_known && exp.candidate_cost_usd != null
+        ? `$${fmt(exp.candidate_cost_usd, 5)}`
+        : 'Unavailable';
+      tr.innerHTML =
+        `<td class="small" style="font-family:monospace">${escapeHtml(ts)}</td>` +
+        `<td><span class="tag ${isLive ? 'blue' : 'amber'}">${isLive ? 'LIVE' : 'MOCK'}</span></td>` +
+        `<td>${escapeHtml(exp.routing_policy || exp.candidate_strategy || 'routed')}</td>` +
+        `<td>${exp.trials ?? 1}</td>` +
+        `<td>${fmt((exp.baseline_quality || 0) * 100, 1)}%</td>` +
+        `<td>${fmt((exp.candidate_quality || 0) * 100, 1)}%</td>` +
+        `<td style="color:${(qDelta || 0) >= 0 ? 'var(--accent)' : 'var(--red)'}">${qDelta != null ? (qDelta > 0 ? '+' : '') + fmt(qDelta, 2) + ' pp' : '—'}</td>` +
+        `<td>${fmt((exp.baseline_latency_ms || 0) / 1000, 2)} s</td>` +
+        `<td>${fmt((exp.candidate_latency_ms || 0) / 1000, 2)} s</td>` +
+        `<td class="small">${costText}</td>` +
+        `<td><span class="pill ${exp.accepted ? 'pass' : 'fail'}">${exp.accepted ? 'ACCEPTED' : 'REJECTED'}</span></td>`;
+      tbody.appendChild(tr);
+    }
+  } catch (e) {
+    tbody.innerHTML = '<tr><td colspan="11" class="small">Could not load experiment history.</td></tr>';
+  }
+}
+
+function exportResults() {
+  if (!lastResults) return;
+  const blob = new Blob([JSON.stringify(lastResults, null, 2)], {type: 'application/json'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  const modeTag = lastResults.comparison?.mode || lastResults.mode || 'export';
+  a.download = `agenttune-${modeTag}-report.json`;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+refreshHealth();
+loadHistory();
+</script>
+</body>
+</html>
