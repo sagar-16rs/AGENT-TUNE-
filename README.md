@@ -92,9 +92,6 @@ Every task → Super model                             Routine → Nano model �
 
 ## Project Structure
 
-- [3-minute demo script](docs/DEMO_SCRIPT.md)
-- [Final submission checklist](docs/SUBMISSION_CHECKLIST.md)
-- [Architecture overview](docs/ARCHITECTURE.md)
 
 ```text
 AgentTune/
